@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%235b6bbf%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2236%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EPj%3C/text%3E%3C/svg%3E">
+<title>{{title}}</title>
+<link rel="stylesheet" href="/style.css">
+{{planner}}
+</head>
+<body class="plan">
+{{tabs}}
+<div id="stage">
+  <div id="bar">
+    <span class="label">ビュー</span><select id="viewsel" title="どこから見るか（docs/plan/views/*.yaml．Claude に「このビューでこれを消して」と頼める）"></select>
+    <span class="label">硬さ</span><span id="hardness"></span>
+    <span class="label">種類</span><span id="kinds"></span>
+    <button id="fresh" class="freshbtn" hidden title="新しいノード・変わったノード（まだ開いていないもの）を順に開く．開くと緑が消える">更新 0</button>
+    <button id="seenall" class="freshbtn" hidden title="緑の印をすべて消す（すべて見たことにする）">すべて見た</button>
+    <label class="toggle" title="まとまり（docs/plan/groups.yaml）を囲んで見せ，同じまとまりのノードを寄せる"><input type="checkbox" id="grp" checked> まとまり</label>
+    <label class="toggle" title="研究計画（overview）がノードをなぞる順"><input type="checkbox" id="story" checked> 道筋</label>
+    <button id="fitpath" title="研究計画の道筋のノードが収まるように見せる">道筋を見る</button>
+    <button id="fitall" title="すべてのノードが収まるように見せる（字は小さくなる）">全体</button>
+    <button id="shake" title="留めていないノードを揺さぶる（軽いものほど大きく動く）">揺らす</button>
+    <button id="pause" title="動きを止める（読むとき）／また動かす">止める</button>
+  </div>
+  <svg id="graph"><defs>
+    <marker id="sarrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e08a5f"/></marker>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8a84"/></marker>
+  </defs><g id="view"><g id="groups"></g><g id="storyline"></g><g id="edges"></g><g id="nodes"></g></g></svg>
+  <aside id="detail" hidden></aside>
+</div>
+<script type="module" src="/claude-dock/dock.js"></script>
+<script type="module" src="/claude-dock/comments.js"></script>
+<claude-dock overlay launcher></claude-dock>
+<claude-comments page="研究計画"></claude-comments>
+<script type="module" src="/plan.js"></script>
+<script>
+  // スマホ：Claude の欄を開いている間は拡大できないようにする（閉じたら戻す）
+  (() => {
+    const vp = document.querySelector('meta[name="viewport"]'), base = vp.content;
+    const sync = () => { const d = document.querySelector("claude-dock");
+      vp.content = d && d.hasAttribute("open") && matchMedia("(max-width: 760px)").matches ? base + ", maximum-scale=1, user-scalable=no" : base; };
+    new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
+    sync();
+  })();
+</script>
+</body></html>

@@ -1,0 +1,7 @@
+name: 通知のデザイン
+order: 10
+by: 著者
+note: 通知のまとまりと，それにつながるノードを環状に見る．
+show: {groups: [notification]}
+neighbors: small
+layout: ring

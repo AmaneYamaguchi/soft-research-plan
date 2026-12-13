@@ -1,0 +1,12 @@
+# soft-research-plan の設定．どの項目も省ける（既定値は planner/settings.py）．書き方は README.md の「設定」．
+title: 研究計画
+storage_prefix: srp-example
+# app_note: |
+#   Claude の欄への追加の説明（この研究で守ってほしい書き方など）
+tabs:
+  - {name: グラフ, href: /plan, key: plan}
+  - {name: 研究計画, doc: overview.md, nodes: true}
+  - {name: 関連研究, href: /refs, key: refs}
+# meetings:
+#   doc: meetings.md
+#   columns: {coauthors: 共著者, participants: 参加者}

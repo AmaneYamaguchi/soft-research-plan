@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%235b6bbf%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2245%22%20font-family%3D%22Helvetica%2CArial%2Csans-serif%22%20font-size%3D%2236%22%20font-weight%3D%22bold%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EPj%3C/text%3E%3C/svg%3E">
+<title>{{title}}</title>
+<link rel="stylesheet" href="/style.css">
+{{planner}}
+</head>
+<body class="doc">
+{{tabs}}
+<main>
+  <div class="path">{{path}}</div>
+  {{body}}
+</main>
+<script type="module" src="/claude-dock/dock.js"></script>
+<script type="module" src="/claude-dock/comments.js"></script>
+<claude-dock overlay launcher></claude-dock>
+<claude-comments page="研究計画"></claude-comments>
+<script>
+  const dock = document.querySelector("claude-dock");  // 外から来た共著者の画面には無い
+  if (dock) dock.context = () => "{{app_title}}の画面で {{path}} を開いている";
+</script>
+<script>
+  // 文献メモのページ：「落合式を追加」で Claude の欄に頼む．落合式がもうあれば押せない（Claude の側でもせき止める）
+  (() => {
+    const m = "{{path}}".match(/\/([\w-]+)\.md$/), isRef = location.pathname.startsWith("/ref/");
+    const dock = document.querySelector("claude-dock");
+    if (!m || !isRef || !dock) return;
+    const key = m[1];
+    const has = [...document.querySelectorAll("main h2, main h3")].some((h) => h.textContent.trim().startsWith("どんなもの"));
+    const bar = document.createElement("div");
+    bar.className = "refbar";
+    const sec = document.querySelector("main section[data-pdf]"), pdf = sec?.dataset.pdf === "1";
+    bar.innerHTML = `<button type="button">落合式を追加</button>${pdf ? `<a href="/pdf/${key}" target="_blank">PDF を開く</a>` : sec ? `<span class="nopdf" title="PC ごとの論文の書庫（PAPERS_DIR，既定 ~/papers）に <bibkey>.pdf の名前で置くと出る">PDF は書庫に無い</span>` : ""}<span></span>`;
+    const btn = bar.querySelector("button"), note = bar.querySelector("span:last-child");
+    if (has) { btn.disabled = true; note.textContent = "落合式の要約はもうあります"; }
+    btn.addEventListener("click", () => {
+      btn.disabled = true; note.textContent = "Claude に頼みました（書き終わると，開き直したときに出ます）";
+      dock.ask(`落合式を追加して（文献: ${key}）．{{path}} の最上部（書誌・読んだ範囲・取得元の行のすぐ後）に，文献メモの README（references/README.md など）のひな形で落合式の要約を書き足す．これまでの記述は消さずに残す．もう「## どんなもの？」があれば書き足さずに，そう伝える．読んだ範囲を超えたことは書かない．${pdf ? `論文の PDF は書庫にある（/pdf/${key} と同じもの．場所は planner の pages.py の find_pdf("${key}")）ので，読める範囲で読み，読んだ範囲を書き直す．` : ""}返事には [${key}](/ref/${key}) のリンクを付ける`);
+    });
+    document.querySelector("main .path").after(bar);
+  })();
+</script>
+<script>
+  // スマホ：Claude の欄を開いている間は拡大できないようにする（閉じたら戻す）
+  (() => {
+    const vp = document.querySelector('meta[name="viewport"]'), base = vp.content;
+    const sync = () => { const d = document.querySelector("claude-dock");
+      vp.content = d && d.hasAttribute("open") && matchMedia("(max-width: 760px)").matches ? base + ", maximum-scale=1, user-scalable=no" : base; };
+    new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
+    sync();
+  })();
+</script>
+</body></html>

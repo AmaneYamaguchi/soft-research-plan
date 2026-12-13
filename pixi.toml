@@ -1,0 +1,17 @@
+[workspace]
+name = "soft-research-plan"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64", "osx-64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+markdown-it-py = "*"
+mdit-py-plugins = "*"
+pyyaml = ">=6.0.3,<7"
+
+[pypi-dependencies]
+claude-dock = { git = "https://github.com/AmaneYamaguchi/claude-dock.git" }
+
+[tasks]
+serve = "python planner/server.py"
+test = "python -m unittest discover -s planner/tests"

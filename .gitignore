@@ -1,0 +1,4 @@
+__pycache__/
+.pixi/
+.claude-dock/
+.planner-state/
