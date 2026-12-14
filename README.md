@@ -117,6 +117,7 @@ tabs:                         # 上のタブ．doc は docs/ からの相対．n
   - {name: 関連研究, href: /refs, key: refs}
   - {name: 調査計画, doc: field_plan.md, nodes: true}
   - {gap: true}               # ここから右に寄せる
+  - {name: データ, href: "https://example.com/folder", icon: assets/folder.svg, icon_only: true}  # 外へのリンク（新しいタブで開く）．icon は直下からの相対の SVG か PNG．icon_only で名前を隠し，名前は押す前の説明に
   - {name: ミーティング, doc: meetings.md, nodes: true}
 meetings:                     # 任意．docs/meetings/<相手>/<YYYY-MM-DD>-<名前>.md を相手ごとのタイムラインにする
   doc: meetings.md

@@ -281,3 +281,7 @@ header.tabs .tabgap { flex: 1; }
 .mcard.open .mstate { color: #b4532a; }
 .mcard b { grid-column: 1 / -1; font-size: 14px; } .mcard .msum { grid-column: 1 / -1; color: #55554f; }
 .mcard ul { grid-column: 1 / -1; margin: 2px 0 0; padding-left: 1.2em; color: #8a8a84; font-size: 12px; }
+
+/* タブの頭の小さな絵（planner.yaml の tabs の icon） */
+header.tabs a { display: inline-flex; align-items: center; gap: 6px; }
+header.tabs .ticon { width: 18px; height: 18px; display: block; }

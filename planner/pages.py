@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
+import mimetypes
 import re
 import time
 from pathlib import Path
@@ -293,6 +295,17 @@ def meetings_html() -> str:
 TASK_LINE_OPEN = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+\[ \]\s", re.M)
 
 
+def tab_icon(path) -> str:
+    """タブの頭の小さな絵（planner.yaml の tabs の icon．プロジェクトの直下からの相対の SVG か PNG）．ページに埋める．"""
+    if not path:
+        return ""
+    f = (ROOT / str(path)).resolve()
+    if not f.is_file() or ROOT not in f.parents:
+        return ""
+    mime = "image/svg+xml" if f.suffix == ".svg" else (mimetypes.guess_type(f.name)[0] or "image/png")
+    return f'<img class="ticon" alt="" src="data:{mime};base64,{base64.b64encode(f.read_bytes()).decode()}">'
+
+
 def tabs_html(active: str = "", title: str = "") -> str:
     """上のタブ（planner.yaml の tabs）．ほかの文書を開いているときはその名前を添える．"""
     out = []
@@ -302,7 +315,12 @@ def tabs_html(active: str = "", title: str = "") -> str:
             continue
         href = f"/doc/{t['doc']}" if t.get("doc") else str(t.get("href") or "/")
         on = ' class="on"' if active and active == tab_key(t) else ""
-        out.append(f'<a href="{html.escape(href)}"{on}>{html.escape(str(t.get("name") or href))}</a>')
+        name = str(t.get("name") or "")
+        ext = ' target="_blank" rel="noopener"' if re.match(r"https?://", href) else ""  # 外のサイトは新しいタブで
+        icon = tab_icon(t.get("icon"))
+        label = icon + (f"<span>{html.escape(name)}</span>" if name and not t.get("icon_only") else "")
+        tip = f' title="{html.escape(str(t.get("title") or name))}"' if (t.get("title") or (icon and t.get("icon_only"))) else ""
+        out.append(f'<a href="{html.escape(href)}"{on}{ext}{tip}{" class=\"tabicon\"" if icon and not on else ""}>{label or html.escape(href)}</a>')
     extra = f'<span class="doc">{html.escape(title)}</span>' if title else ""
     return f'<header class="tabs">{"".join(out)}{extra}</header>'
 
