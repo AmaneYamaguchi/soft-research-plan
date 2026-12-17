@@ -17,7 +17,9 @@ h1 { font-size: 24px; } h2 { font-size: 19px; } h3 { font-size: 16px; }
 table { border-collapse: collapse; font-size: 14px; } th, td { border: 1px solid #ddd; padding: 4px 8px; }
 pre { background: #f4f4f1; padding: 8px 12px; overflow-x: auto; } code { font-size: 0.9em; }
 img { max-width: 100%; }
-blockquote { margin: 0; padding-left: 12px; border-left: 3px solid #ddd; color: #555; }
+/* 引用（> ）：そのままの文面（画面の言葉，届いた文など）を地の文と見分けられるよう，背景を付ける */
+blockquote { margin: 8px 0; padding: 4px 14px; border-left: 4px solid #d4a72c; background: #fdf7e3; border-radius: 0 6px 6px 0; color: inherit; }
+blockquote > :first-child { margin-top: 4px; } blockquote > :last-child { margin-bottom: 4px; }
 
 /* ノードの印：種類の色，硬さの形（確定ほど角ばり，柔らかいほど丸い） */
 a.nref { color: inherit; text-decoration: none; border-bottom: 2px solid var(--kc); padding: 0 1px; white-space: normal; }
