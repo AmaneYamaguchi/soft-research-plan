@@ -85,11 +85,16 @@ def load_plan() -> dict:
         text = f.read_text(encoding="utf-8")
         meta, body = {}, text
         if text.startswith("---"):
-            _, head, body = text.split("---", 2)
-            try:
-                meta = yaml.safe_load(head) or {}
-            except yaml.YAMLError as e:
-                meta = {"kind": "論点", "hardness": "ネタ", "error": f"頭の書き方が読めない：{e}"}
+            parts = text.split("---", 2)
+            if len(parts) < 3:
+                meta = {"kind": "論点", "hardness": "ネタ", "error": "頭書きを閉じる --- が無い"}
+                body = text[3:]
+            else:
+                _, head, body = parts
+                try:
+                    meta = yaml.safe_load(head) or {}
+                except yaml.YAMLError as e:
+                    meta = {"kind": "論点", "hardness": "ネタ", "error": f"頭の書き方が読めない：{e}"}
         title = next((ln[2:].strip() for ln in body.splitlines() if ln.startswith("# ")), f.stem)
         body = re.sub(r"^# .*\n", "", body.lstrip(), count=1)
         nid = f.stem
