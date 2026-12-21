@@ -350,8 +350,10 @@ def page_html(rel: Path) -> str:
             h = NODE_LINK.sub(lambda m: (side_anchor(nodes[m.group(1)]) if m.group(2) == "" else node_chip(nodes[m.group(1)], m.group(2)))
                               if m.group(1) in nodes else m.group(0), h)
             # 文の末尾の空のリンクで書いた節は，ノードを脇に浮かべる（flow.js）ので，一番下の並びは出さない
-            if used and t and not SIDE_REF.search(body):
-                h += '<div class="secnodes">' + "".join(node_chip(nodes[x]) for x in used) + "</div>"
+            # 画面が狭くて脇に浮かべられないとき（flow-on でないとき）は，同じ並びを出す（fallback）
+            if used and t:
+                fb = " fallback" if SIDE_REF.search(body) else ""
+                h += f'<div class="secnodes{fb}">' + "".join(node_chip(nodes[x]) for x in used) + "</div>"
         secs.append((t, f'<section id="s{i}"{' class="howto"' if t == HOWTO else ""} data-comment-key="{html.escape(t or "（頭）")}" data-comment-label="{html.escape(t or rel.stem)}">{h}</section>'))
     # 「この文書の読み方」は Markdown では頭に置き（Claude や外の人が先に読む），画面では一番下に回す
     secs = [x for t, x in secs if t != HOWTO] + [x for t, x in secs if t == HOWTO]

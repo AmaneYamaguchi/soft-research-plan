@@ -173,6 +173,7 @@ span.fa .fdot { display: inline-block; width: 7px; height: 7px; margin: 0 2px 0 
 span.fa.on .fdot { opacity: 1; box-shadow: 0 0 0 3px color-mix(in srgb, var(--kc) 30%, transparent); }
 #flow { position: absolute; top: 0; left: 0; width: 0; height: 0; display: none; z-index: 2; }
 body.flow-on #flow { display: block; }
+body.flow-on .secnodes.fallback { display: none; }  /* 脇に浮かべられるときは節の下の並びを隠す */
 .fnode { position: absolute; font-size: 12px; line-height: 1.45; }
 .fnode a.nref { display: block; border: 1.5px solid var(--kc); border-bottom-width: 1.5px; padding: 3px 8px; background: #fff; border-radius: 6px;
   overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
