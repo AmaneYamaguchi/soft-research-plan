@@ -150,10 +150,13 @@ function step(t, warm = false) {
   const ns = plan.nodes.filter(shown);
   const F = {};
   for (const n of ns) F[n.id] = { x: 0, y: 0 };
-  // 押し合い（近いほど強い）
+  // 押し合い（近いほど強い）．x で並べ，横に届かない相手からは打ち切る（ノードが多くても重くならないように）
+  ns.sort((p, q) => S[p.id].x - S[q.id].x);
+  const RX = 260 * W / H;
   for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
     const a = S[ns[i].id], b = S[ns[j].id];
     let dx = b.x - a.x, dy = b.y - a.y;
+    if (dx > RX) break;
     // 箱は横長なので，横の距離を縮めて測る
     const d2 = (dx * H / W) ** 2 + dy * dy + 1;
     if (d2 > 260 * 260) continue;  // 遠いノードとは押し合わない（合計が列への引力に勝って流れが崩れるため）
@@ -215,8 +218,12 @@ function step(t, warm = false) {
     s.x += s.vx; s.y += s.vy;
   }
   // 箱が重なったら押し離す（軽い方がよけい動く．留めたもの・引いているものは動かさない）
-  for (let pass = 0; pass < 3; pass++) for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
+  const OX = GW + 40 + 1;  // 箱の幅の半分どうしと間を足した最大．x がこれより離れれば重ならない
+  for (let pass = 0; pass < 3; pass++) {
+   ns.sort((p, q) => S[p.id].x - S[q.id].x);
+   for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
     const a = S[ns[i].id], b = S[ns[j].id];
+    if (b.x - a.x > OX) break;
     const [wa, ha] = sz(ns[i]), [wb, hb] = sz(ns[j]);
     const ox = (wa + wb) / 2 + 40 - Math.abs(b.x - a.x), oy = (ha + hb) / 2 + 32 - Math.abs(b.y - a.y);  // 箱のあいだに間をあける
     if (ox <= 0 || oy <= 0) continue;
@@ -226,6 +233,7 @@ function step(t, warm = false) {
     const share = 0.5 / (ia + ib);
     if (ox * H < oy * W) { const d = Math.sign(b.x - a.x) || 1; a.x -= d * ox * ia * share; b.x += d * ox * ib * share; }
     else { const d = Math.sign(b.y - a.y) || 1; a.y -= d * oy * ia * share; b.y += d * oy * ib * share; }
+   }
   }
 }
 
@@ -422,9 +430,15 @@ function draw() {
   }
 }
 
+// 触っている間（とその後しばらく）は毎こま，何もしていないときは3こまに1回だけ動かして描く（漂いはゆっくりなので見た目は変わらない）
+let lastInput = 0, frame = 0;
+for (const ev of ["pointerdown", "pointermove", "wheel", "keydown"]) addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true });
 function loop(t) {
-  if (running || drag) step(t);
-  draw();
+  const busy = drag || t - lastInput < 3000;
+  if (busy || ++frame % 3 === 0) {
+    if (running || drag) step(t);
+    draw();
+  }
   requestAnimationFrame(loop);
 }
 
