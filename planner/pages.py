@@ -335,6 +335,18 @@ def fill(template: str, **values: str) -> str:
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], (HERE / template).read_text(encoding="utf-8"))
 
 
+IMG_TAG = re.compile(r'<img (?![^>]*data-comment-key)([^>]*?)src="([^"]+)"([^>]*?)\s*/?>')
+
+
+def img_comment(m: re.Match) -> str:
+    """図の <img> にコメントの印（data-comment-key＝図の場所，data-comment-points＝押した所・なぞった線を指せる）を付ける．"""
+    src = html.unescape(m.group(2))
+    alt = re.search(r'alt="([^"]*)"', m.group(0))
+    label = html.unescape(alt.group(1)) if alt and alt.group(1) else src
+    return (f'<img {m.group(1)}src="{m.group(2)}"{m.group(3)} data-comment-key="{html.escape("図:" + src)}" '
+            f'data-comment-label="{html.escape(label)}" data-comment-points draggable="false">')
+
+
 def page_html(rel: Path) -> str:
     text = (DOCS / rel).read_text(encoding="utf-8")
     nodes = {n["id"]: n for n in load_plan()["nodes"]} if node_doc(rel) else {}
@@ -343,6 +355,7 @@ def page_html(rel: Path) -> str:
     for i, (t, body) in enumerate(split_sections(text)):
         h = MD.render(body)
         h = TASK_BOX.sub(lambda m: m.group(0).replace(' disabled="disabled"', "").replace("<input ", f'<input data-box="{next(nbox)}" '), h)
+        h = IMG_TAG.sub(img_comment, h)  # 図はその上に場所を指すコメント・手書きのコメントを付けられるように
         if nodes:  # ノードへのリンクを，種類の色と硬さの形の印にする．節（白い枠）の一番下にその節でなぞるノードを並べる
             used = list(dict.fromkeys(m.group(1) for m in NODE_REF.finditer(body) if m.group(1) in nodes))
             if used and t:
