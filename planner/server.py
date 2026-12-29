@@ -25,6 +25,7 @@ from claude_dock.httpserver import COMMENTS, STATIC_PREFIX, handle_get, handle_p
 from claude_dock.identity import who as default_who
 
 import importlib
+import importlib.util
 import os
 import sys
 
@@ -230,6 +231,22 @@ def make_handler(config: DockConfig) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
+def extra_mcp() -> dict:
+    """planner.yaml の dock_mcp（"<直下からのファイル>:<関数>"）が返す道具を Claude の欄に足す．無い・読めないときは足さない．"""
+    spec = (settings.get().get("dock_mcp") or "").strip()
+    if not spec:
+        return {}
+    file, _, func = spec.rpartition(":")
+    try:
+        sp = importlib.util.spec_from_file_location("planner_dock_mcp", settings.ROOT / file)
+        mod = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
+        return getattr(mod, func)() or {}
+    except Exception as e:  # noqa: BLE001  道具が無くても欄は動かす
+        print(f"dock_mcp を読めない（道具を足さずに動く）：{e}", flush=True)
+        return {}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8795)
@@ -237,7 +254,7 @@ def main() -> None:
     ap.add_argument("--root", help="見せるプロジェクト（docs/ や planner.yaml のあるディレクトリ）．既定はこのリポジトリの直下")
     a = ap.parse_args()
     config = DockConfig(cwd=REPO, app_name=f"{P().TITLE}の画面", app_note=P().app_note(), comments=True,
-                        peer_name=P().TITLE)  # アプリどうしの会話での名前（@ の候補・吹き出しに出る）
+                        peer_name=P().TITLE, extra_mcp=extra_mcp)  # アプリどうしの会話での名前（@ の候補・吹き出しに出る）
     Handler = make_handler(config)
 
     print(f"{P().TITLE}の画面（{REPO}）：http://127.0.0.1:{a.port}/（Tailscale からは http://<この PC の名前>:{a.port}/）", flush=True)

@@ -37,6 +37,7 @@ DEFAULTS = {
     "title": "研究計画",              # タブの題の後ろに付く名前，アプリどうしの会話での名前
     "storage_prefix": "srp",          # ブラウザの localStorage の名前の頭（同じ PC で複数のプロジェクトを開くときに分ける）
     "app_note": "",                   # Claude の欄への追加の説明（プロジェクト固有のこと）
+    "dock_mcp": "",                   # Claude の欄に足す道具（MCP）．"<直下からのファイル>:<関数>"．関数は {名前: MCP サーバ} を返す（claude-dock の extra_mcp）
     "paths": {
         "docs": "docs",
         "overview": "docs/overview.md",   # グラフの「道筋」になる文書

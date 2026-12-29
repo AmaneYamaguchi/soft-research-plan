@@ -101,6 +101,7 @@ title: 研究計画               # タブの題，Claude の欄でのアプリ�
 storage_prefix: my-study      # ブラウザに覚える位置などの名前の頭（同じ PC で複数の研究計画を開くときに分ける）
 app_note: |                   # Claude の欄への追加の説明（この研究での決まりなど）
   文献の主張には出典を付ける．
+dock_mcp: tools/dock_mcp.py:tools  # 任意．Claude の欄に足す道具（MCP）．関数は {名前: MCP サーバ} を返す（claude-dock の extra_mcp）
 paths:                        # 場所（プロジェクトの直下から）
   docs: docs
   overview: docs/overview.md  # グラフの「道筋」になる文書
