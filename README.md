@@ -123,6 +123,11 @@ tabs:                         # 上のタブ．doc は docs/ からの相対．n
 meetings:                     # 任意．docs/meetings/<相手>/<YYYY-MM-DD>-<名前>.md を相手ごとのタイムラインにする
   doc: meetings.md
   columns: {coauthors: 共著者, participants: 参加者}
+diaries:                      # 任意．作業日誌のタイムライン（/diary）．<dir>/<列>/<YYYY-MM-DD>/ に届いた 1 日分の記録を日付ごと・列ごとに並べる
+  dir: ~/inbox                # git の外でよい（~ から書ける）．中身の形は planner/diaries.py の頭
+  columns: {a: A さん, b: B さん}
+  title: 作業日誌
+  short: {efficacy: 自信}     # 尺度の問いの，カードでの短い名前（任意）．タブに {name: 作業日誌, href: /diary, key: diary} を置く
 note_implication: この研究    # 文献メモの「## この研究への示唆」の見出しの頭
 kinds:                        # ノードの種類：色と，グラフの横の流れでの列（小さいほど左）
   問い: {color: "#c03a5b", column: 1}

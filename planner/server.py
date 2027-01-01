@@ -44,6 +44,7 @@ _root_from_argv()
 import settings  # noqa: E402  planner/settings.py（プロジェクトの場所と planner.yaml）
 import access  # planner/access.py（外から来た共著者．python planner/server.py で planner/ が sys.path の頭に入る）
 
+import diaries  # noqa: E402  planner/diaries.py（作業日誌のタイムライン）
 import pages as _pages  # planner/pages.py（中身．変わったら読み直す）
 
 def _stamp():
@@ -72,7 +73,7 @@ HERE = Path(__file__).resolve().parent
 
 
 # 外から来た共著者（Cloudflare 経由）に見せてよい道（docs/ は全部見せる）
-GUEST_PAGES = ("/", "/plan", "/refs", "/api/plan", "/plan.js", "/style.css", COMMENTS)
+GUEST_PAGES = ("/", "/plan", "/refs", "/diary", "/api/plan", "/plan.js", "/style.css", COMMENTS)
 GUEST_OPS = {"add", "reply", "edit", "delete"}  # comment の権限でできること
 EDIT_OPS = GUEST_OPS | {"task", "state"}  # edit の権限：タスクを作る・状態を変えるまで
 DOCK_TAG = re.compile(r"<claude-dock\b[^>]*></claude-dock>")
@@ -130,7 +131,7 @@ def make_handler(config: DockConfig) -> type[BaseHTTPRequestHandler]:
             if path.startswith(("/api/chat", STATIC_PREFIX + "api")) and path != COMMENTS:
                 return self.deny("このプロジェクトのオーナー以外は Claude にアクセスできません．")
             if not post:
-                ok = path in GUEST_PAGES or path.startswith((STATIC_PREFIX, "/doc/", "/ref/", "/fonts/")) \
+                ok = path in GUEST_PAGES or path.startswith((STATIC_PREFIX, "/doc/", "/ref/", "/fonts/", "/diary/")) \
                     or (path.startswith("/pdf/") and g.can("edit"))  # 書庫の PDF は edit の権限から
             else:
                 ok = (path == COMMENTS and g.can("comment") and self.guest_op_ok()) \
@@ -177,6 +178,9 @@ def make_handler(config: DockConfig) -> type[BaseHTTPRequestHandler]:
             if path == "/refs":  # 関連研究のタイムライン
                 self.send(P().refs_html(not self.pdf_ok()).encode(), "text/html; charset=utf-8")
                 return
+            if path == "/diary" or path.startswith("/diary/"):  # 作業日誌のタイムラインと 1 日分
+                if self.diary(path):
+                    return
             if path == "/api/plan":
                 self.send(json.dumps(P().load_plan(), ensure_ascii=False).encode(), "application/json; charset=utf-8")
                 return
@@ -213,6 +217,21 @@ def make_handler(config: DockConfig) -> type[BaseHTTPRequestHandler]:
                 self.send((HERE / "style.css").read_bytes(), "text/css; charset=utf-8")
                 return
             self.send_error(HTTPStatus.NOT_FOUND)
+
+        def diary(self, path: str) -> bool:
+            c = diaries.config(settings.get())
+            if not c:
+                return False
+            if path == "/diary":
+                body, title, where = diaries.timeline_html(c), c["title"], str(c["dir"])
+            else:
+                m = re.fullmatch(r"/diary/([^/]+)/(\d{4}-\d{2}-\d{2})", unquote(path))
+                if not m or not diaries.day_dir(c, m.group(1), m.group(2)):
+                    return False
+                body, title, where = diaries.day_html(c, m.group(1), m.group(2)), f"{c['title']} {m.group(1)} {m.group(2)}", str(c["dir"] / m.group(1) / m.group(2))
+            self.send(P().fill("index.html", title=html.escape(f"{title} — {P().TITLE}"), tabs=P().tabs_html("diary"),
+                               path=html.escape(where), body=body).encode(), "text/html; charset=utf-8")
+            return True
 
         def do_POST(self):
             if self.refuse(post=True):

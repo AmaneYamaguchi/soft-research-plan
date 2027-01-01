@@ -58,6 +58,9 @@ DEFAULTS = {
     # ミーティング・連絡のタイムライン（任意）．docs/meetings/<相手>/<YYYY-MM-DD>-<名前>.md を相手ごとに並べる．
     # 例 {"doc": "meetings.md", "columns": {"coauthors": "共著者", "participants": "参加者"}}．tabs にも同じ doc を置く
     "meetings": None,
+    # 作業日誌のタイムライン（任意）．<dir>/<列>/<YYYY-MM-DD>/ に届いた 1 日分の記録を /diary に日付ごと・列ごとに並べる（planner/diaries.py）．
+    # 例 {"dir": "~/inbox", "columns": {"a": "A さん"}, "title": "作業日誌", "short": {"efficacy": "自信"}}．tabs に {name: 作業日誌, href: /diary, key: diary} を置く
+    "diaries": None,
     "note_implication": "この研究",   # 文献メモの「## この研究…への示唆」の見出しの頭（関連研究の一覧に出す）
     "kinds": DEFAULT_KINDS,
 }

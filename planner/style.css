@@ -288,3 +288,30 @@ header.tabs .tabgap { flex: 1; }
 /* タブの頭の小さな絵（planner.yaml の tabs の icon） */
 header.tabs a { display: inline-flex; align-items: center; gap: 6px; }
 header.tabs .ticon { width: 18px; height: 18px; display: block; }
+
+/* 作業日誌のタイムライン（planner/diaries.py） */
+.diaries { display: grid; gap: 10px 16px; align-items: start; }
+.dcolh { font-weight: 700; font-size: 16px; position: sticky; top: 0; background: #fafaf8; padding: 6px 0; z-index: 1; }
+.dcell:empty { min-height: 0; }
+.dcard { display: block; padding: 10px 14px; background: #fff; border: 1px solid #e2e2de; border-radius: 10px; color: inherit; text-decoration: none; }
+.dcard:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.dhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-bottom: 4px; }
+.dhead .mdate { font-weight: 700; color: #55554f; margin-right: 4px; }
+.dtag { font-size: 12px; background: #eef5ef; color: #2f6b4f; border-radius: 10px; padding: 1px 8px; }
+.dtag.no { background: #f1f1ef; color: #777; }
+.dscale { font-weight: 700; } .dscale small { font-weight: normal; color: #888; }
+.dans { margin: 4px 0; font-size: 14px; line-height: 1.55; }
+.dans b { display: block; font-size: 12px; color: #8a8a84; font-weight: normal; }
+.dstats { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: #66665f; }
+.dnav { display: flex; gap: 16px; margin: 4px 0 10px; font-size: 14px; }
+.dqa dt { color: #66665f; font-size: 13px; margin-top: 10px; } .dqa dd { margin: 2px 0 0 0; font-size: 15px; white-space: pre-wrap; }
+.dnone { color: #999; }
+.druns { border-collapse: collapse; font-size: 13px; width: 100%; } .druns td, .druns th { border-bottom: 1px solid #eee; padding: 4px 6px; text-align: left; vertical-align: top; }
+.druns .dfiles { color: #888; font-size: 12px; } .derr { color: #c03a5b; }
+.dtalk { display: flex; flex-direction: column; gap: 6px; }
+.dmsg { white-space: pre-wrap; padding: 6px 10px; border-radius: 8px; font-size: 14px; line-height: 1.55; max-width: 92%; }
+.dmsg.user { background: #e8f1fb; align-self: flex-end; } .dmsg.claude { background: #f4f4f1; }
+.dmsg .dt { display: block; font-size: 11px; color: #999; }
+.dtools { font-size: 12px; color: #777; } .dtools ul { margin: 2px 0; }
+.dmark { font-size: 12px; color: #b4532a; }
+.ddiff .add { background: #e6f4ea; display: block; } .ddiff .del { background: #fbe9e9; display: block; }
