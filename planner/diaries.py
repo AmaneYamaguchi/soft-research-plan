@@ -294,17 +294,91 @@ def day_html(c: dict, col: str, day: str) -> str:
         parts.append((f"作業場所のファイル（増えた {len(added)}，変わった {len(changed)}）", "".join(items)))
     if not parts:
         parts.append(("記録", "<p>この日の記録はありません．</p>"))
-    all_days = days(c, col)
-    i = all_days.index(day) if day in all_days else -1
-    nav = []
-    if i > 0:
-        nav.append(f'<a href="/diary/{e(col)}/{all_days[i - 1]}">← {all_days[i - 1]}</a>')
-    nav.append('<a href="/diary">一覧へ</a>')
-    if 0 <= i < len(all_days) - 1:
-        nav.append(f'<a href="/diary/{e(col)}/{all_days[i + 1]}">{all_days[i + 1]} →</a>')
     secs = "".join(f'<section data-comment-key="{e(f"日誌:{col}/{day}:{h.split("（")[0]}")}" data-comment-label="{e(h)}"><h2>{e(h)}</h2>{b}</section>'
                    for h, b in parts)
-    return f'<nav class="dnav">{"".join(nav)}</nav><h1>{e(c["columns"][col])} {day}</h1>{secs}'
+    all_days = days(c, col)
+    i = all_days.index(day) if day in all_days else -1
+    prev = all_days[i - 1] if i > 0 else ""
+    return (f'<article class="dday" data-day="{day}" data-prev="{prev}"><h1 id="d{day}">{e(c["columns"][col])} {day}</h1>{secs}</article>')
+
+
+def day_page(c: dict, col: str, day: str) -> str:
+    """1 日分のページ．下まで読むと，その前の日を続けて読み込む（/diary/<列>/<日付>?part=1 で 1 日分だけ返す）．"""
+    all_days = days(c, col)
+    i = all_days.index(day) if day in all_days else -1
+    nav = ['<a href="/diary">一覧へ</a>', '<a href="/diary?view=cal">カレンダー</a>']
+    if 0 <= i < len(all_days) - 1:
+        nav.insert(0, f'<a href="/diary/{e(col)}/{all_days[i + 1]}">↑ 次の日（{all_days[i + 1]}）</a>')
+    return (f'<nav class="dnav">{"".join(nav)}</nav><div id="ddays" data-col="{e(col)}">{day_html(c, col, day)}</div>'
+            '<p id="dmore" class="dnone">前の日を読み込み中…</p>' + MORE_JS)
+
+
+MORE_JS = """<script>
+(() => {
+  const box = document.getElementById("ddays"), more = document.getElementById("dmore");
+  let busy = false;
+  const next = () => box.lastElementChild?.dataset.prev || "";
+  const load = async () => {
+    const d = next();
+    if (busy || !d) { if (!d) more.textContent = "これより前の記録はありません"; return; }
+    busy = true;
+    try {
+      const r = await fetch(`/diary/${encodeURIComponent(box.dataset.col)}/${d}?part=1`);
+      if (!r.ok) throw new Error(r.status);
+      box.insertAdjacentHTML("beforeend", await r.text());
+    } catch (err) { more.textContent = "前の日を読み込めませんでした"; return; }
+    busy = false;
+    if (!next()) more.textContent = "これより前の記録はありません";
+  };
+  new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) load(); }, { rootMargin: "600px" }).observe(more);
+})();
+</script>"""
+
+
+# ---- カレンダー ----
+def calendar_html(c: dict) -> str:
+    """月ごとのカレンダー．日ごとに列（世帯など）の印を並べ，押すとその日を開く．新しい月が上．"""
+    import calendar as _cal
+    cols = list(c["columns"])
+    have = {col: set(days(c, col)) for col in cols}
+    alld = sorted(set().union(*have.values())) if cols else []
+    if not alld:
+        return f"<p>{e(str(c['dir']))} にまだ記録がありません．</p>"
+    y0, m0 = map(int, alld[0][:7].split("-"))
+    y1, m1 = map(int, alld[-1][:7].split("-"))
+    months = []
+    y, m = y1, m1
+    while (y, m) >= (y0, m0):
+        months.append((y, m))
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    legend = "".join(f'<span class="dchip c{k}">{e(c["columns"][col])}</span>' for k, col in enumerate(cols))
+    out = [f'<p class="dlegend">{legend}<span class=dnone>色が濃い：ロボットを使った日．数字は尺度の答え</span></p>']
+    for y, m in months:
+        cells = []
+        for week in _cal.Calendar(firstweekday=0).monthdatescalendar(y, m):
+            for d in week:
+                ds = d.isoformat()
+                if d.month != m:
+                    cells.append("<div class='dday0 out'></div>")
+                    continue
+                chips = []
+                for k, col in enumerate(cols):
+                    if ds not in have[col]:
+                        continue
+                    qs, ans = diary(c["dir"] / col / ds)
+                    sc = next((str(ans[q["id"]]) for q in qs if q.get("type") == "scale" and ans.get(q.get("id")) not in (None, "")), "")
+                    used = ans.get("involved")
+                    cls = "used" if used == "はい" else "no" if used == "いいえ" else "rec"
+                    chips.append(f'<a class="dchip c{k} {cls}" href="/diary/{e(col)}/{ds}" title="{e(c["columns"][col])} {ds}">{e(c["columns"][col])}{" " + e(sc) if sc else ""}</a>')
+                cells.append(f"<div class='dday0'><span class=dn>{d.day}</span>{''.join(chips)}</div>")
+        head = "".join(f"<div class=dwk>{w}</div>" for w in "月火水木金土日")
+        out.append(f'<section data-comment-key="日誌:{y}-{m:02d}" data-comment-label="{y} 年 {m} 月"><h2>{y} 年 {m} 月</h2><div class="dcal">{head}{"".join(cells)}</div></section>')
+    return "".join(out)
+
+
+def switch(view: str) -> str:
+    a = '<a href="/diary"{}>タイムライン</a><a href="/diary?view=cal"{}>カレンダー</a>'
+    return '<nav class="dnav dswitch">' + a.format(' class="on"' if view != "cal" else "", ' class="on"' if view == "cal" else "") + "</nav>"
 
 
 def _diffline(ln: str) -> str:

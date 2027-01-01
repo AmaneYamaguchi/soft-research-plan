@@ -210,7 +210,8 @@
   bar.innerHTML = `<span>硬さの見せ方</span>` + Object.entries(MODES).map(([k, v]) => `<button type="button" data-m="${k}">${v}</button>`).join("");
   bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setMode(b.dataset.m); });
   document.body.append(bar);
-  document.addEventListener("visibilitychange", () => kick());
+  // 裏のタブで読み込まれると（アプリの再起動で自動で読み直すときなど）幅を測り損ねるので，前に出たときに置き直す
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) layout(); kick(); });
   function frame(t) {
     const dt = Math.min(0.033, prev ? (t - prev) / 1000 : 0.016);
     prev = t;
@@ -267,6 +268,8 @@
   }, { passive: true });
   let rt = 0;
   addEventListener("resize", (e) => { if (!e.isTrusted) return; clearTimeout(rt); rt = setTimeout(layout, 80); });
+  addEventListener("pageshow", layout);  // 戻る・進むで戻ってきたとき
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(layout, 80); }).observe(main);  // 本文の幅が変わったら（幅 0 で測ったあとも）
   setMode(mode);
   layout();
   addEventListener("load", layout);

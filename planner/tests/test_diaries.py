@@ -51,12 +51,15 @@ class DiaryTest(unittest.TestCase):
 
     def test_day(self):
         h = diaries.day_html(self.c, "a", "2026-01-02")
+        self.assertIn("data-prev=\"2026-01-01\"", h)
+        self.assertIn("カレンダー", diaries.switch("cal"))
+        self.assertIn("2026 年 1 月", diaries.calendar_html(self.c))
         self.assertIn("振った", h)
         self.assertIn("12 秒", h)
         self.assertIn("Claude の操作 1 件", h)
         self.assertNotIn("前の日の発言", h)
         self.assertIn('<span class="add">+x = 2', h)
-        self.assertIn("← 2026-01-01", h)
+        self.assertIn("↑ 次の日（2026-01-02）", diaries.day_page(self.c, "a", "2026-01-01"))
 
     def test_day_dir(self):
         self.assertIsNone(diaries.day_dir(self.c, "b", "2026-01-02"))  # 設定に無い列

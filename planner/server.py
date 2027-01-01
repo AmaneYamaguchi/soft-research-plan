@@ -222,13 +222,19 @@ def make_handler(config: DockConfig) -> type[BaseHTTPRequestHandler]:
             c = diaries.config(settings.get())
             if not c:
                 return False
+            q = parse_qs(urlsplit(self.path).query)
             if path == "/diary":
-                body, title, where = diaries.timeline_html(c), c["title"], str(c["dir"])
+                view = q.get("view", [""])[0]
+                body = diaries.switch(view) + (diaries.calendar_html(c) if view == "cal" else diaries.timeline_html(c))
+                title, where = c["title"], str(c["dir"])
             else:
                 m = re.fullmatch(r"/diary/([^/]+)/(\d{4}-\d{2}-\d{2})", unquote(path))
                 if not m or not diaries.day_dir(c, m.group(1), m.group(2)):
                     return False
-                body, title, where = diaries.day_html(c, m.group(1), m.group(2)), f"{c['title']} {m.group(1)} {m.group(2)}", str(c["dir"] / m.group(1) / m.group(2))
+                if q.get("part"):  # 下まで読んだときに続けて読み込む 1 日分
+                    self.send(diaries.day_html(c, m.group(1), m.group(2)).encode(), "text/html; charset=utf-8")
+                    return True
+                body, title, where = diaries.day_page(c, m.group(1), m.group(2)), f"{c['title']} {m.group(1)} {m.group(2)}", str(c["dir"] / m.group(1))
             self.send(P().fill("index.html", title=html.escape(f"{title} — {P().TITLE}"), tabs=P().tabs_html("diary"),
                                path=html.escape(where), body=body).encode(), "text/html; charset=utf-8")
             return True

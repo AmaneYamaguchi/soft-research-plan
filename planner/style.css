@@ -315,3 +315,15 @@ header.tabs .ticon { width: 18px; height: 18px; display: block; }
 .dtools { font-size: 12px; color: #777; } .dtools ul { margin: 2px 0; }
 .dmark { font-size: 12px; color: #b4532a; }
 .ddiff .add { background: #e6f4ea; display: block; } .ddiff .del { background: #fbe9e9; display: block; }
+.dswitch a { padding: 3px 10px; border-radius: 12px; text-decoration: none; color: #55554f; }
+.dswitch a.on { background: #e8e8e4; font-weight: 700; }
+.dday { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 3px double #d8d8d2; }
+.dcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.dwk { text-align: center; font-size: 12px; color: #888; }
+.dday0 { min-height: 64px; border: 1px solid #ecece8; border-radius: 6px; padding: 3px; display: flex; flex-direction: column; gap: 3px; background: #fff; }
+.dday0.out { background: transparent; border-color: transparent; }
+.dday0 .dn { font-size: 12px; color: #999; }
+.dchip { font-size: 11px; border-radius: 8px; padding: 1px 6px; text-decoration: none; color: #fff; background: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dchip.c0 { background: #1f7fa8; } .dchip.c1 { background: #c05a2b; } .dchip.c2 { background: #2f8a6b; } .dchip.c3 { background: #8b4fb3; }
+.dchip.no, .dchip.rec { opacity: .45; } .dchip.rec { background: transparent !important; color: #555; border: 1px dashed #aaa; }
+.dlegend { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
